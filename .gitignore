@@ -1,0 +1,50 @@
+# ---------- 构建产物 ----------
+bin/
+obj/
+dist/
+publish/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+*.exe
+*.dll
+*.pdb
+*.obj
+*.ilk
+*.cache
+*.tlog
+*.log
+
+# ---------- 发布/打包 ----------
+*.zip
+*.7z
+*.nupkg
+*.snupkg
+
+# ---------- IDE / 工具 ----------
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+_ReSharper*/
+*.VC.db
+*.opendb
+
+# ---------- 系统 ----------
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# ---------- 本地测试/临时 ----------
+*.tmp
+*.bak
+*.orig
+temp_ref/
+scratch/
