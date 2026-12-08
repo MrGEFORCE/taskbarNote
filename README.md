@@ -1,5 +1,10 @@
 # TaskbarNote
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Windows%2011-0078D6.svg)](#系统要求)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+[![Size](https://img.shields.io/badge/exe-~200%20KB-brightgreen.svg)](#下载与安装)
+
 > 把一行待办直接画在 Windows 11 任务栏的空白处——不是弹出窗口，也不是桌面挂件，而是任务栏本身的一部分。
 
 ---
@@ -184,4 +189,4 @@ dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=
 
 ## 许可证
 
-MIT。
+[MIT](LICENSE) © 2026 MrGEFORCE
