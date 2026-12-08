@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace TaskbarNote.Models;
 
 /// <summary>
-/// 应用配置，持久化到 %APPDATA%\TaskbarNote\config.json
+/// 应用配置，便携持久化到 exe 同目录的 config.json
 /// </summary>
 internal sealed class AppConfig
 {
@@ -55,10 +55,17 @@ internal sealed class AppConfig
 
     // ---------------------------------------------------------------- 持久化
 
-    public static string ConfigDirectory => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TaskbarNote");
+    /// <summary>
+    /// 便携模式：配置文件与 exe 同目录，不写用户目录、不写注册表。
+    /// 单文件发布时 BaseDirectory 即 exe 所在目录。
+    /// </summary>
+    public static string ConfigDirectory => AppContext.BaseDirectory;
 
     public static string ConfigPath => Path.Combine(ConfigDirectory, "config.json");
+
+    /// <summary>旧版（≤0.1）把配置放在 %APPDATA%，首次启动时自动迁移。</summary>
+    private static string LegacyConfigPath => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TaskbarNote", "config.json");
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -72,6 +79,8 @@ internal sealed class AppConfig
     {
         try
         {
+            MigrateLegacyConfig();
+
             if (File.Exists(ConfigPath))
             {
                 string json = File.ReadAllText(ConfigPath);
@@ -91,22 +100,58 @@ internal sealed class AppConfig
         return new AppConfig();
     }
 
+    /// <summary>把旧版用户目录里的配置搬到 exe 同目录，成功后删除旧文件。</summary>
+    private static void MigrateLegacyConfig()
+    {
+        try
+        {
+            if (File.Exists(ConfigPath) || !File.Exists(LegacyConfigPath))
+                return;
+
+            File.Copy(LegacyConfigPath, ConfigPath, overwrite: false);
+            File.Delete(LegacyConfigPath);
+
+            string? legacyDir = Path.GetDirectoryName(LegacyConfigPath);
+            if (legacyDir is not null && Directory.Exists(legacyDir) && !Directory.EnumerateFileSystemEntries(legacyDir).Any())
+                Directory.Delete(legacyDir);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"迁移旧配置失败: {ex.Message}");
+        }
+    }
+
     public void Save()
     {
         try
         {
-            Directory.CreateDirectory(ConfigDirectory);
-            string json = JsonSerializer.Serialize(this, JsonOptions);
-
-            // 原子写入，避免断电/崩溃留下半截文件
-            string tmp = ConfigPath + ".tmp";
-            File.WriteAllText(tmp, json);
-            File.Move(tmp, ConfigPath, overwrite: true);
+            WriteAtomic(ConfigPath);
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"保存配置失败: {ex.Message}");
+            System.Diagnostics.Debug.WriteLine($"保存配置失败（exe 目录不可写）: {ex.Message}");
+
+            // exe 放在 Program Files 等只读目录时退回到用户目录，避免设置静默丢失
+            try
+            {
+                WriteAtomic(LegacyConfigPath);
+            }
+            catch (Exception inner)
+            {
+                System.Diagnostics.Debug.WriteLine($"保存配置失败（回落用户目录）: {inner.Message}");
+            }
         }
+    }
+
+    private void WriteAtomic(string path)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path) ?? ConfigDirectory);
+        string json = JsonSerializer.Serialize(this, JsonOptions);
+
+        // 原子写入，避免断电/崩溃留下半截文件
+        string tmp = path + ".tmp";
+        File.WriteAllText(tmp, json);
+        File.Move(tmp, path, overwrite: true);
     }
 
     public AppConfig Copy() => (AppConfig)MemberwiseClone();

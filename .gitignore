@@ -48,3 +48,11 @@ $RECYCLE.BIN/
 *.orig
 temp_ref/
 scratch/
+
+# ---------- 用户运行产物 ----------
+# 便携配置在 exe 同目录生成，不入库
+config.json
+config.json.tmp
+
+# ---------- AI 助手工作记录（含本机路径，不入库） ----------
+.workbuddy/
