@@ -154,6 +154,17 @@ dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile
 dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o dist-standalone
 ```
 
+## 发布新版本
+
+仓库自带 GitHub Actions（`.github/workflows/release.yml`）：打 tag 即自动编译并生成带 exe 附件的 Release。
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+推送后 Actions 会在 `windows-latest` 上 `dotnet publish`，把 `TaskbarNote.exe` 挂到该 tag 的 Release 页，release notes 自动根据提交生成。无需本地打包、无需手动上传。
+
 ## 实现要点
 
 想做类似效果的可以看这几处：
